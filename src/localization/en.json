@@ -1,0 +1,7 @@
+{
+  "welcome_message": "Hi {name}! 👋\nWelcome to our bot. Please register to start.",
+  "register_button": "✅ Register",
+  "registration_success": "You have been registered successfully!",
+  "registration_failed": "Registration failed. Please try again.",
+  "welcome_bonus_notification": "🎁 A welcome bonus has been activated for you!"
+}

@@ -1,4 +1,3 @@
-import os
 import uvicorn
 import logging
 from typing import Union, Dict
@@ -14,10 +13,9 @@ from contextlib import asynccontextmanager
 # Bot entrypoint
 import asyncio
 
-from . import config
-from . import localization as loc
-from .core_api_client import api_client
-from .handlers.post_handlers import handlers_to_add as post_handlers_list
+from src import config
+from src.localization import localization as loc
+from src.services.core_api_client import api_client
 
 # Store users in memory (will be lost if the server restarts)
 known_users: Dict[int, Dict[str, Union[str, int]]] = {}
@@ -43,8 +41,7 @@ async def run_bot():
     application.add_handler(CommandHandler("me", me_command))
     application.add_handler(CommandHandler("logout", logout_command))
 
-    for handler in post_handlers_list:
-        application.add_handler(handler)
+
 
     logger.info("Bot is starting...")
 
@@ -209,3 +206,50 @@ async def me_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
     main()
+
+
+
+# # main.py
+#
+# import uvicorn
+# from fastapi import FastAPI
+# from telegram.ext import Application
+#
+# import config
+# # وارد کردن هندلرها
+# from bot.handlers.command_handlers import start_handler
+# from bot.handlers.callback_handlers import registration_handler
+# # وارد کردن روتر API
+# from api.routes import api_router
+#
+# # ۱. راه‌اندازی FastAPI
+# app = FastAPI(title="Telegram Bot Service")
+# app.include_router(api_router, prefix="/api", tags=["Notifications"])
+#
+# # ۲. راه‌اندازی بات تلگرام
+# telegram_app = Application.builder().token(config.BOT_TOKEN).build()
+#
+# # ۳. ثبت کردن هندلرها در بات
+# telegram_app.add_handler(start_handler)
+# telegram_app.add_handler(registration_handler)
+#
+# # ۴. یکپارچه‌سازی و اجرای همزمان
+# @app.on_event("startup")
+# async def startup_event():
+#     """در زمان استارت آپ، نمونه بات را در state فست‌اپی قرار داده و بات را اجرا کن."""
+#     app.state.telegram_app = telegram_app
+#     await telegram_app.initialize()
+#     await telegram_app.start()
+#     await telegram_app.updater.start_polling()
+#
+# @app.on_event("shutdown")
+# async def shutdown_event():
+#     """در زمان خاموش شدن، بات را متوقف کن."""
+#     await telegram_app.updater.stop()
+#     await telegram_app.stop()
+#     await telegram_app.shutdown()
+#
+#
+# # برای اجرای مستقیم فایل (اختیاری)
+# if __name__ == "__main__":
+#     uvicorn.run(app, host="0.0.0.0", port=8000)

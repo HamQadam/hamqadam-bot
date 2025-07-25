@@ -21,3 +21,10 @@ npm-debug.log*
 npm-debug.log
 Dockerfile
 .dockerignore
+
+
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
