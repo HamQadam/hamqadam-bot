@@ -4,5 +4,21 @@
   "registration_success": "ثبت‌نام شما با موفقیت انجام شد!",
   "registration_failed": "خطایی در ثبت‌نام رخ داد. لطفا دوباره تلاش کنید.",
   "welcome_bonus_notification": "🎁 یک جایزه خوش‌آمدگویی برای شما فعال شد!",
-  "hello_message": "سلاااامممم {name}! چخبرا؟؟"
+  "hello_message": "سلاااامممم {name}! چخبرا؟؟",
+  "please_register_first": "⚠️ برای ارسال پیام، ابتدا باید ثبت‌نام کنی. لطفاً از دستور /start استفاده کن.",
+  "echo_reply": "پیام شما دریافت شد: «{user_message}»",
+  "profile_command_description": "نمایش اطلاعات پروفایل شما.",
+  "profile_details": "👤 **پروفایل شما**\n\n**شناسه:** `{user_id}`\n**نام کاربری:** `{username}`\n**نام:** `{name}`",
+  "not_registered_for_profile": "⛔️ برای دیدن پروفایل، ابتدا باید با دستور /start ثبت‌نام کنید.",
+  "new_post_command": "ایجاد یک پست جدید.",
+  "prompt_for_title": "📝 لطفاً عنوان پست خود را وارد کنید:",
+  "prompt_for_content": "📄 عالی! حالا محتوای اصلی پست را بنویسید:",
+  "post_summary_confirmation": "🔍 **پیش‌نمایش پست شما**\n\n**عنوان:** {title}\n**محتوا:**\n{content}\n\nآیا این پیش‌نویس را تأیید و ارسال می‌کنید؟",
+  "confirm_button": "✅ بله، ارسال کن",
+  "cancel_button": "❌ لغو",
+  "post_creation_success": "🎉 پست شما با موفقیت ایجاد شد!",
+  "post_creation_canceled": " عملیات ایجاد پست لغو شد.",
+  "post_creation_failed": "مشکلی در ایجاد پست پیش آمد. لطفاً دوباره تلاش کنید.",
+  "scenario_exit_message": "برای خروج از این مرحله در هر زمان، از دستور /cancel استفاده کنید."
+
 }

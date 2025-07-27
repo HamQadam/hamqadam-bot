@@ -4,5 +4,22 @@
   "registration_success": "You have been registered successfully!",
   "registration_failed": "Registration failed. Please try again.",
   "welcome_bonus_notification": "🎁 A welcome bonus has been activated for you!",
-  "hello_message": "Helloooo {name}! How are you today?"
+  "hello_message": "Helloooo {name}! How are you today?",
+  "please_register_first": "⚠️ To send messages, you need to register first. Please use the /start command.",
+  "echo_reply": "I received your message: \"{user_message}\"",
+  "profile_command_description": "Shows your profile information.",
+  "profile_details": "👤 **Your Profile**\n\n**ID:** `{user_id}`\n**Username:** `{username}`\n**Name:** `{name}`",
+  "not_registered_for_profile": "⛔️ You must register first to see your profile. Use /start.",
+  "new_post_command": "Create a new post.",
+  "prompt_for_title": "📝 Please enter the title for your post:",
+  "prompt_for_content": "📄 Great! Now, write the main content for the post:",
+  "post_summary_confirmation": "🔍 **Your Post Preview**\n\n**Title:** {title}\n**Content:**\n{content}\n\nDo you confirm and want to submit this draft?",
+  "confirm_button": "✅ Yes, Submit",
+  "cancel_button": "❌ Cancel",
+  "post_creation_success": "🎉 Your post was created successfully!",
+  "post_creation_canceled": "Post creation has been canceled.",
+  "post_creation_failed": "There was a problem creating your post. Please try again.",
+  "scenario_exit_message": "To exit this process at any time, use the /cancel command."
+
+
 }
