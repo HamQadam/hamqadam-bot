@@ -3,5 +3,6 @@
   "register_button": "✅ ثبت نام",
   "registration_success": "ثبت‌نام شما با موفقیت انجام شد!",
   "registration_failed": "خطایی در ثبت‌نام رخ داد. لطفا دوباره تلاش کنید.",
-  "welcome_bonus_notification": "🎁 یک جایزه خوش‌آمدگویی برای شما فعال شد!"
+  "welcome_bonus_notification": "🎁 یک جایزه خوش‌آمدگویی برای شما فعال شد!",
+  "hello_message": "سلاااامممم {name}! چخبرا؟؟"
 }

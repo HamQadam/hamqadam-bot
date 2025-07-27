@@ -1,27 +1,23 @@
-# api/routes.py
-
+# src/api/routes.py
 from fastapi import APIRouter, Request, Depends
 from pydantic import BaseModel
-from security import verify_api_key
+from src.api.security import verify_api_key
 
-
-# مدل داده ورودی از سمت Spring
+# --- Pydantic Model for Input Data ---
 class NotificationPayload(BaseModel):
     chat_id: int
     message: str
 
-
-# ساخت یک روتر که بعدا به اپ اصلی اضافه می‌شود
+# --- API Router ---
 api_router = APIRouter()
 
 
 @api_router.post("/notify", dependencies=[Depends(verify_api_key)])
 async def send_notification(payload: NotificationPayload, request: Request):
     """
-    ایندپوینتی برای ارسال نوتیفیکیشن که توسط Spring فراخوانی می‌شود.
-    این ایندپوینت با API Key محافظت شده است.
+    An endpoint to send notifications, callable by other services.
+    This endpoint is protected by an API Key.
     """
-    # دسترسی به نمونه بات که در main.py در state برنامه ذخیره شده
     telegram_app = request.app.state.telegram_app
 
     await telegram_app.bot.send_message(
