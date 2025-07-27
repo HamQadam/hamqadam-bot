@@ -1,5 +1,4 @@
-# bot/core_api_client.py
-
+# src/services/core_api_client.py
 import logging
 import httpx
 from typing import Optional, Dict, Any
@@ -78,7 +77,6 @@ class CoreAPIClient:
         Creates a new post, which defaults to 'draft' status.
         API: POST /api/v1/posts
         Body: author_info (inferred from token by backend), post_type, title, content_body, etc.
-
         """
         endpoint = f"{CORE_API_BASE_URL}/posts"
         if not auth_token:
@@ -86,13 +84,11 @@ class CoreAPIClient:
             return {"_api_error": True, "message": "Authentication token required."}
 
         headers = {"Authorization": f"Bearer {auth_token}"}
-        # post_data should contain keys like 'postType', 'title', 'contentBody' (with I18nString structure for text)
-        # Example: post_data = {"postType": "IDEA", "title": {"en": "My Idea"}, "contentBody": {"en": "Content..."}}
 
         try:
             async with httpx.AsyncClient(event_hooks={'request': [log_request_details]}) as client:
                 response = await client.post(endpoint, headers=headers, json=post_data)
-                if response.status_code not in [200, 201]:  # 201 Created is typical for POST
+                if response.status_code not in [200, 201]:
                     logger.warning(
                         f"Core API (create_post) returned {response.status_code}. Response: {response.text[:500]}")
                 response.raise_for_status()
@@ -130,8 +126,6 @@ class CoreAPIClient:
                     logger.warning(
                         f"Core API (get_my_posts) returned {response.status_code}. Response: {response.text[:500]}")
                 response.raise_for_status()
-                # Expecting a list of posts, usually under a 'data' key or directly as a list
-                # Example API response: {"data": [...posts...], "page": 1, "totalPages": 5} or just [...posts...]
                 return response.json()
         except httpx.HTTPStatusError as e:
             logger.error(
@@ -144,20 +138,3 @@ class CoreAPIClient:
         except Exception as e:
             logger.exception("Unexpected error during API call (get_my_posts):")
             return {"_api_error": True, "message": "An unexpected error occurred.", "error_detail": str(e)}
-        
-    async def logout_telegram_user(self, auth_token: str) -> dict:
-        url = f"{self.base_url}/api/v1/auth/logout"
-        headers = {"Authorization": f"Bearer {auth_token}"}
-        try:
-            async with self.session.post(url, headers=headers) as response:
-                if response.status == 200:
-                    return await response.json()
-                else:
-                    logger.warning(f"Logout failed with status {response.status}")
-                    return {"_api_error": True, "message": "Logout failed"}
-        except Exception as e:
-            logger.error(f"Exception during logout: {e}")
-            return {"_api_error": True, "message": str(e)}
-
-
-api_client = CoreAPIClient()

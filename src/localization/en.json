@@ -3,5 +3,6 @@
   "register_button": "✅ Register",
   "registration_success": "You have been registered successfully!",
   "registration_failed": "Registration failed. Please try again.",
-  "welcome_bonus_notification": "🎁 A welcome bonus has been activated for you!"
+  "welcome_bonus_notification": "🎁 A welcome bonus has been activated for you!",
+  "hello_message": "Helloooo {name}! How are you today?"
 }

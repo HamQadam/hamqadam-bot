@@ -1,17 +1,18 @@
-# bot/keyboards.py
-
+# src/bot/keyboards.py
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+from src.localization.localization import loc
 
-
-def get_start_keyboard():
-    """کیبورد اولیه شامل دکمه ثبت‌نام را برمی‌گرداند."""
-
+def get_start_keyboard(lang: str) -> InlineKeyboardMarkup:
+    """
+    Returns the initial keyboard with the registration button.
+    The button text is fetched from the localization module.
+    """
     keyboard = [
         [
-            # متن دکمه می‌تواند از فایل زبان خوانده شود
-            # callback_data یک رشته منحصر به فرد است که با کلیک کاربر ارسال می‌شود
-            InlineKeyboardButton("✅ ثبت نام", callback_data="register_user")
+            InlineKeyboardButton(
+                loc.get_string("register_button", lang=lang),
+                callback_data="register_user"
+            )
         ]
     ]
-
     return InlineKeyboardMarkup(keyboard)
