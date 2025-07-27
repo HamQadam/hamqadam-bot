@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from telegram.ext import Application
 from src import config
 from src.bot.handlers.command_handlers import start_handler
+from src.bot.handlers.command_handlers import say_hello_handler
 from src.bot.handlers.callback_handlers import registration_handler
 from src.api.routes import api_router
 
@@ -27,6 +28,7 @@ async def lifespan(app: FastAPI):
 
     # Register handlers
     telegram_app.add_handler(start_handler)
+    telegram_app.add_handler(say_hello_handler)
     telegram_app.add_handler(registration_handler)
 
     # Store the application instance in the app state
