@@ -7,7 +7,7 @@ from src.config import CORE_API_URL
 
 logger = logging.getLogger(__name__)
 
-CORE_API_BASE_URL = CORE_API_URL + ""
+CORE_API_BASE_URL = CORE_API_URL + "/api/v1"
 
 async def log_request_details(request: httpx.Request): # Made async
     logger.info(f"Outgoing HTTPX Request:")
