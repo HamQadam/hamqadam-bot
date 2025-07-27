@@ -3,7 +3,7 @@ import os
 from logging import INFO
 
 # --- Telegram Bot Configuration ---
-BOT_TOKEN = os.getenv("HAMQADAM_TELEGRAM_BOT_TOKEN", "YOUR_TELEGRAM_BOT_TOKEN")
+BOT_TOKEN = os.getenv("HAMQADAM_TELEGRAM_BOT_TOKEN", "7633356721:AAFsR4u5NxRBPFcV3euhsS5h5v6kROvZqOA")
 
 # --- API Configuration ---
 SPRING_API_URL = os.environ.get("SPRING_API_URL", "http://localhost:8080/api/v1")
