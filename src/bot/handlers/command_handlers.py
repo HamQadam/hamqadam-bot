@@ -35,4 +35,4 @@ async def say_hello(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 # --- Command Handler Instance ---
 start_handler = CommandHandler("start", start)
-say_hello_handler = CommandHandler("say-hello", start)
+say_hello_handler = CommandHandler("hello", start)
