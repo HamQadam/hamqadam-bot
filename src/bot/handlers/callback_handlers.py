@@ -33,10 +33,10 @@ async def handle_registration_callback(update: Update, context: ContextTypes.DEF
     )
 
     # Check if the API call was successful and returned a token
-    if not api_response.get("_api_error") and "token" in api_response:
+    if not api_response.get("_api_error") and "accessToken" in api_response:
         # Store essential data for future use
         context.user_data['is_registered'] = True
-        context.user_data['auth_token'] = api_response["token"]
+        context.user_data['auth_token'] = api_response["accessToken"]
         context.user_data['profile'] = api_response.get("user") # Assuming the API returns user info
 
         logger.info(f"User {user.id} registered successfully and received a token.")
