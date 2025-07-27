@@ -3,9 +3,11 @@ import logging
 import httpx
 from typing import Optional, Dict, Any
 
+from src.config import CORE_API_URL
+
 logger = logging.getLogger(__name__)
 
-CORE_API_BASE_URL = "http://hamqadam-core-production:8080/api/v1" # Ensure this is correct
+CORE_API_BASE_URL = CORE_API_URL + ""
 
 async def log_request_details(request: httpx.Request): # Made async
     logger.info(f"Outgoing HTTPX Request:")
