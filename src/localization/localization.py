@@ -20,8 +20,11 @@ class Localization:
                     self.strings[lang_code] = json.load(f)
 
     def get_string(self, key: str, lang: str = DEFAULT_LANGUAGE, **kwargs) -> str:
-        lang = DEFAULT_LANGUAGE
         lang_strings = self.strings.get(lang, self.strings[DEFAULT_LANGUAGE])
+
+        if not lang_strings:
+            lang_strings=self.strings[DEFAULT_LANGUAGE]
+
         template = lang_strings.get(key, f"<{key}_NOT_FOUND>")
         return template.format(**kwargs)
 
