@@ -65,9 +65,21 @@ async def show_profile(update: Update, context: ContextTypes.DEFAULT_TYPE):
         # Fallback if profile data is missing for some reason
         await update.message.reply_text("Could not retrieve your profile information.")
 
+async def about_us(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """
+    Handles the /about command and displays the about us
+    """
+    user = update.effective_user
+    lang = user.language_code if user.language_code in loc.strings else DEFAULT_LANGUAGE
+    about_us_text = loc.get_string("about_us", lang=lang, name=user.first_name)
+    reply_markup = get_start_keyboard(lang=lang)
+
+    await update.message.reply_text(about_us_text, reply_markup=reply_markup)
 
 # --- Command Handler Instance ---
 start_handler = CommandHandler("start", start)
 say_hello_handler = CommandHandler("hello", say_hello)
 profile_handler = CommandHandler("profile", show_profile)
+start_handler = CommandHandler("about", about_us)
+
 
