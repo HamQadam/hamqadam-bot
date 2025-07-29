@@ -35,7 +35,7 @@ async def language_selected(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def say_hello(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """
     Handles the /start command and displays the welcome message
-    with a registration button.
+    with a registration button. 
     """
     user = update.effective_user
     lang = context.user_data.get("lang", DEFAULT_LANGUAGE)
