@@ -45,7 +45,6 @@ async def say_hello(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     await update.message.reply_text(hello_text, reply_markup=reply_markup)
 
-
 async def show_profile(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """
     Handles the /profile command. Fetches and displays user profile info
@@ -87,10 +86,23 @@ async def about_us(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     await update.message.reply_text(about_us_text, reply_markup=reply_markup)
 
+async def test(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """
+    Handles the /about command and displays the about us
+    """
+    user = update.effective_user
+    lang = user.language_code if user.language_code in loc.strings else DEFAULT_LANGUAGE
+    about_us_text = loc.get_string("test_message", lang=lang, name=user.first_name)
+    reply_markup = get_start_keyboard(lang=lang)
+
+    await update.message.reply_text(about_us_text, reply_markup=reply_markup)
+
+
 # --- Command Handler Instance ---
 say_hello_handler = CommandHandler("hello", say_hello)
 profile_handler = CommandHandler("profile", show_profile)
 about_handler = CommandHandler("about", about_us)
+
 
 
 language_conversation_handler = ConversationHandler(
