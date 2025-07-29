@@ -6,7 +6,7 @@ from telegram.ext import Application
 from src import config
 
 # Import handlers
-from src.bot.handlers.command_handlers import start_handler, profile_handler, say_hello_handler
+from src.bot.handlers.command_handlers import start_handler, profile_handler, say_hello_handler, test_handler
 from src.bot.handlers.callback_handlers import registration_handler
 from src.bot.handlers.message_handlers import text_message_handler
 # Import the new scenario handler
@@ -35,6 +35,8 @@ async def lifespan(app: FastAPI):
     telegram_app.add_handler(profile_handler)
     telegram_app.add_handler(registration_handler)
     telegram_app.add_handler(text_message_handler)
+    telegram_app.add_handler(test_handler)
+
 
     # ... (rest of the lifespan function) ...
     app.state.telegram_app = telegram_app
