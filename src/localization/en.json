@@ -20,7 +20,7 @@
   "post_creation_canceled": "Post creation has been canceled.",
   "post_creation_failed": "There was a problem creating your post. Please try again.",
   "scenario_exit_message": "To exit this process at any time, use the /cancel command.",
-  "about_us":"Hi there🌱\n We are HamGhadam – your friendly companion for personal growth, learning, and a better life.\nYou're not alone here — we're with you, step by step. 🤝"
-
+  "about_us":"Hi there🌱\n We are HamGhadam – your friendly companion for personal growth, learning, and a better life.\nYou're not alone here — we're with you, step by step. 🤝",
+  "test_message": "hello every one, this is test message.."
 
 }
