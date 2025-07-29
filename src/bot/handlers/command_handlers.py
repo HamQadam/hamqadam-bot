@@ -99,9 +99,11 @@ async def test(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 # --- Command Handler Instance ---
+start_handler = CommandHandler("start", say_hello)
 say_hello_handler = CommandHandler("hello", say_hello)
 profile_handler = CommandHandler("profile", show_profile)
 about_handler = CommandHandler("about", about_us)
+test_handler = CommandHandler("test", about_us)
 
 
 
