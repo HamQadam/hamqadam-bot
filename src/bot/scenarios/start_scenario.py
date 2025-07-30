@@ -16,7 +16,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     Start command: Ask user to select a language.
     """
     reply_markup_language = ReplyKeyboardMarkup(LANGUAGE_CHOICES, resize_keyboard=True, one_time_keyboard=True)
-    await update.message.reply_text(":لطفاً زبان خود را انتخاب کنید \n Please choose your language:", reply_markup=reply_markup_language)
+    await update.message.reply_text("لطفاً زبان خود را انتخاب کنید:\n Please choose your language:", reply_markup=reply_markup_language)
     return LANGUAGE_SELECTION
 
 async def language_selected(update: Update, context: ContextTypes.DEFAULT_TYPE):
