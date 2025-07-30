@@ -12,6 +12,8 @@ from telegram.ext import (
 
 from src.localization.localization import loc
 from src.services.core_api_client import CoreAPIClient
+from telegram.ext import ContextTypes
+from src.config import DEFAULT_LANGUAGE
 
 # Initialize API client
 api_client = CoreAPIClient()
@@ -23,14 +25,14 @@ TITLE, CONTENT, CONFIRMATION = range(3)
 
 
 # --- Helper function for language ---
-def get_lang(update: Update) -> str:
-    return update.effective_user.language_code or "fa"
+def get_lang(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
+    return context.user_data.get("lang") or update.effective_user.language_code or DEFAULT_LANGUAGE
 
 
 # --- 1. Entry Point: Start the scenario ---
 async def start_post_creation(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """Starts the post creation conversation and asks for a title."""
-    lang = get_lang(update)
+    lang = get_lang(update, context)
     await update.message.reply_text(
         loc.get_string("prompt_for_title", lang) + "\n\n" +
         loc.get_string("scenario_exit_message", lang)
@@ -42,7 +44,7 @@ async def start_post_creation(update: Update, context: ContextTypes.DEFAULT_TYPE
 async def handle_title(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """Stores the title and asks for the content."""
     context.user_data['post_title'] = update.message.text
-    lang = get_lang(update)
+    lang = get_lang(update, context)
     await update.message.reply_text(loc.get_string("prompt_for_content", lang))
     return CONTENT
 
@@ -51,7 +53,7 @@ async def handle_title(update: Update, context: ContextTypes.DEFAULT_TYPE) -> in
 async def handle_content(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """Stores the content, shows a summary, and asks for confirmation."""
     context.user_data['post_content'] = update.message.text
-    lang = get_lang(update)
+    lang = get_lang(update, context)
 
     title = context.user_data['post_title']
     content = context.user_data['post_content']
@@ -77,7 +79,7 @@ async def handle_confirmation(update: Update, context: ContextTypes.DEFAULT_TYPE
     """Handles the user's confirmation (Yes/No) and submits the post."""
     query = update.callback_query
     await query.answer()
-    lang = get_lang(update)
+    lang = get_lang(update, context)
 
     if query.data == "confirm_post":
         # User confirmed, call the API
@@ -115,7 +117,7 @@ async def handle_confirmation(update: Update, context: ContextTypes.DEFAULT_TYPE
 # --- 5. Fallback: Cancel the scenario ---
 async def cancel_scenario(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """Cancels and ends the conversation."""
-    lang = get_lang(update)
+    lang = get_lang(update, context)
     await update.message.reply_text(loc.get_string("post_creation_canceled", lang))
     # Clean up user_data
     for key in ['post_title', 'post_content']:

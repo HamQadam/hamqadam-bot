@@ -65,7 +65,7 @@ async def test(update: Update, context: ContextTypes.DEFAULT_TYPE):
     Handles the /about command and displays the about us
     """
     user = update.effective_user
-    lang = user.language_code if user.language_code in loc.strings else DEFAULT_LANGUAGE
+    lang = context.user_data.get("lang", DEFAULT_LANGUAGE)
     about_us_text = loc.get_string("test_message", lang=lang, name=user.first_name)
     reply_markup = get_start_keyboard(lang=lang)
 
