@@ -28,6 +28,13 @@ class Localization:
         template = lang_strings.get(key, f"<{key}_NOT_FOUND>")
         return template.format(**kwargs)
 
+    def count_key(self, requested_word: str) -> int:
+        count = 0
+        for key in self.strings:
+            if key.startswith(requested_word):
+                count += 1
+        return count
+
 
 # --- Initialize Localization ---
 # The path is relative to the project root where you run the application
