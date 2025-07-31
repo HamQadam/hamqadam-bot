@@ -60,6 +60,47 @@ async def about_us(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     await update.message.reply_text(about_us_text, reply_markup=reply_markup)
 
+
+async def pin_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    chat = update.effective_chat
+    user = update.effective_user
+    lang = context.user_data.get("lang", DEFAULT_LANGUAGE)
+
+    # just in groups or super groups
+    if chat.type not in ["group", "supergroup"]:
+        not_type_group = loc.get_string("check_type_group", lang=lang)
+        await update.message.reply_text(not_type_group)
+        return
+
+    # checking reply message
+    if not update.message.reply_to_message:
+        not_reply = loc.get_string("check_reply", lang=lang)
+        await update.message.reply_text(not_reply)
+        return
+
+    # checking admin
+    chat_member = await chat.get_member(user.id)
+
+    if chat_member.status == "creator":
+        is_admin = True
+    elif chat_member.status == "administrator":
+        is_admin = getattr(chat_member, "can_pin_messages", False)
+    else:
+        is_admin = False
+
+    if not is_admin:
+        not_admin = loc.get_string("not_admin", lang=lang)
+        await update.message.reply_text(not_admin)
+        return
+    
+    try:
+        await update.message.reply_to_message.pin()
+    except Exception as e:
+        pin_error = loc.get_string("pin_error", lang=lang,e=str(e))
+        await update.message.reply_text(pin_error)
+
+
+
 async def test(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """
     Handles the /about command and displays the about us
@@ -76,4 +117,5 @@ async def test(update: Update, context: ContextTypes.DEFAULT_TYPE):
 say_hello_handler = CommandHandler("hello", say_hello)
 profile_handler = CommandHandler("profile", show_profile)
 about_handler = CommandHandler("about", about_us)
+pin_handler = CommandHandler("pin", pin_command)
 test_handler = CommandHandler("test", test)

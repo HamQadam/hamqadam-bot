@@ -36,9 +36,9 @@ async def handle_text_message(update: Update, context: ContextTypes.DEFAULT_TYPE
     if is_registered:
         # If registered, echo their message back
         response_text = loc.get_string("echo_reply", lang=lang, user_message=user_message)
-    else:
-        # If not registered, ask them to register first
-        response_text = loc.get_string("please_register_first", lang=lang)
+    # else:
+    #     # If not registered, ask them to register first
+    #     response_text = loc.get_string("please_register_first", lang=lang)
 
     await update.message.reply_text(response_text)
 
