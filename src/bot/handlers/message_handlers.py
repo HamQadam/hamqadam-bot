@@ -5,15 +5,12 @@ from src.localization.localization import loc
 from src.config import DEFAULT_LANGUAGE
 
 async def handle_text_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """
-    Handles regular text messages from the user based on their registration status.
-    """
-    # information:
+    # information(variables):
     ## Check if the user is registered from the state we saved earlier
-    is_registered = context.user_data.get('is_registered', False)
     user = update.effective_user
-    lang = user.language_code if user.language_code in loc.strings else DEFAULT_LANGUAGE
     user_message: str = update.message.text.lower()
+    lang = user.language_code if user.language_code in loc.strings else DEFAULT_LANGUAGE
+    is_registered = context.user_data.get('is_registered', False)
     register_state = "✅" if is_registered else "❌"
 
     # proces:
@@ -21,8 +18,8 @@ async def handle_text_message(update: Update, context: ContextTypes.DEFAULT_TYPE
     ## If not defined just echo the message:
 
     ## option_1 :
-    ### check for all reserved answers(when you add an option, change the number below)
-    for _ in range(1):
+    ### check for all reserved answers('count key' method counts the number of reserved answers)
+    for _ in range(loc.count_key(user_message)):
         if loc.get_string(f"send{_}", lang=lang) in user_message:
             response_text = loc.get_string(f"reply{_}",
                                            lang=lang,
@@ -33,6 +30,9 @@ async def handle_text_message(update: Update, context: ContextTypes.DEFAULT_TYPE
             return # break the proces
 
     ## option_2 : (echo)
+    """
+    Handles regular text messages from the user based on their registration status.
+    """
     if is_registered:
         # If registered, echo their message back
         response_text = loc.get_string("echo_reply", lang=lang, user_message=user_message)
