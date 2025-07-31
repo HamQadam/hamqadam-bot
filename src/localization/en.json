@@ -23,5 +23,9 @@
   "about_us":"Hi there🌱\n We are HamGhadam – your friendly companion for personal growth, learning, and a better life.\nYou're not alone here — we're with you, step by step. 🤝",
   "test_message": "hello every one, this is test message..",
   "send0" : "state",
-  "reply0" : "user:{name}\nregister state:{register_state}"
+  "reply0" : "user:{name}\nregister state:{register_state}",
+  "check_type_group":"This command can only be used in groups.",
+  "check_reply":"Please send this command in a reply to a message.",
+  "not_admin":"You are not allowed to pin messages.",
+  "pin_error":"Error pinning message:{e}"
 }
