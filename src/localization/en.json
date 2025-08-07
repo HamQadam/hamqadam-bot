@@ -26,6 +26,10 @@
   "reply0" : "user:{name}\nregister state:{register_state}",
   "check_type_group":"This command can only be used in groups.",
   "check_reply":"Please send this command in a reply to a message.",
-  "not_admin":"You are not allowed to pin messages.",
-  "pin_error":"Error pinning message:{e}"
+  "not_admin":"You do not have permission to do this for messages.",
+  "pin_error":"Error pinning message:{e}",
+  "user_muted":"I'm sorry {user.name}, but you'd better be quiet for an hour.",
+  "mute_error":"There was a problem muting the user:{e}",
+  "user_unmuted":"My friend{name}, you can speak now",
+  "stop_mute_error":"Unfortunately, there was a problem unmuting:{e}"
 }
