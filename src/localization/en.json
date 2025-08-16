@@ -53,6 +53,6 @@
   "default_message": "I didn't understand your message. 😕",
   "registration_prompt": "👇 To get started, please register:",
 
-  "private_chat_required": "This command must be used in a private chat with the bot to protect your data."
-
+  "private_chat_required": "This command must be used in a private chat with the bot to protect your data.",
+  "web_login_successful": "You have successfully logged in on the website! Welcome to the dashboard. 😊"
 }
