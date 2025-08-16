@@ -1,8 +1,7 @@
-# src/main.py
 import logging
 import uvicorn
 from fastapi import FastAPI
-from telegram.ext import Application, CommandHandler
+from telegram.ext import Application, CommandHandler, MessageHandler, filters
 from src import config
 
 # Import handlers
@@ -10,10 +9,13 @@ from src.bot.handlers.command_handlers import (
     profile_handler,
     say_hello_handler,
     about_handler,
-    login_handler,
+    login_handler as command_login_handler,  # Renamed to avoid conflict
     logout_handler
 )
-from src.bot.handlers.callback_handlers import registration_handler
+from src.bot.handlers.callback_handlers import (
+    registration_handler as callback_registration_handler,
+    login_handler as callback_login_handler,
+)
 from src.bot.handlers.message_handlers import text_message_handler
 from src.bot.scenarios.start_scenario import language_conversation_handler
 from src.bot.scenarios.post_creation_scenario import post_creation_handler
@@ -37,13 +39,14 @@ async def lifespan(app: FastAPI):
 
     # Command Handlers for explicit user commands like /start, /login
     telegram_app.add_handler(profile_handler)
-    telegram_app.add_handler(login_handler)
+    telegram_app.add_handler(command_login_handler)
     telegram_app.add_handler(logout_handler)
     telegram_app.add_handler(say_hello_handler)
     telegram_app.add_handler(about_handler)
 
     # Callback Query Handlers (for inline buttons)
-    telegram_app.add_handler(registration_handler)
+    telegram_app.add_handler(callback_registration_handler)
+    telegram_app.add_handler(callback_login_handler)
 
     # The text message handler must be last to act as a fallback for reply keyboard buttons
     telegram_app.add_handler(text_message_handler)
