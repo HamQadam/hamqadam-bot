@@ -15,7 +15,7 @@ from src.bot.handlers.command_handlers import (
 )
 from src.bot.handlers.callback_handlers import registration_handler
 from src.bot.handlers.message_handlers import text_message_handler
-from src.bot.scenarios.start_scenario import language_conversation_handler, change_language_command
+from src.bot.scenarios.start_scenario import language_conversation_handler
 from src.bot.scenarios.post_creation_scenario import post_creation_handler
 
 from src.api.routes import api_router
@@ -26,6 +26,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+
 async def lifespan(app: FastAPI):
     telegram_app = Application.builder().token(config.BOT_TOKEN).build()
 
@@ -34,16 +35,17 @@ async def lifespan(app: FastAPI):
     telegram_app.add_handler(language_conversation_handler)
     telegram_app.add_handler(post_creation_handler)
 
-    # Other handlers
+    # Command Handlers for explicit user commands like /start, /login
     telegram_app.add_handler(profile_handler)
     telegram_app.add_handler(login_handler)
     telegram_app.add_handler(logout_handler)
-    telegram_app.add_handler(registration_handler)
     telegram_app.add_handler(say_hello_handler)
     telegram_app.add_handler(about_handler)
-    telegram_app.add_handler(CommandHandler("change_language", change_language_command))
 
-    # The text message handler must be last to act as a fallback
+    # Callback Query Handlers (for inline buttons)
+    telegram_app.add_handler(registration_handler)
+
+    # The text message handler must be last to act as a fallback for reply keyboard buttons
     telegram_app.add_handler(text_message_handler)
 
     # --- Disabled Handlers as per request ---
@@ -65,6 +67,7 @@ async def lifespan(app: FastAPI):
     await telegram_app.stop()
     await telegram_app.shutdown()
     logger.info("Telegram bot has been shut down.")
+
 
 app = FastAPI(title="Telegram Bot Service", version="1.0.0", lifespan=lifespan)
 app.include_router(api_router, prefix="/api", tags=["Notifications"])

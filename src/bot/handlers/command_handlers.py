@@ -3,7 +3,7 @@ import logging
 from telegram import Update, ReplyKeyboardMarkup, ChatPermissions
 from telegram.constants import ParseMode
 from telegram.ext import ContextTypes, CommandHandler
-from src.bot.keyboards import get_start_keyboard
+from src.bot.keyboards import get_start_keyboard, get_registration_keyboard
 from src.localization.localization import loc
 from src.config import DEFAULT_LANGUAGE
 from src.services.core_api_client import CoreAPIClient
@@ -24,7 +24,10 @@ async def show_profile(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     # Check if user is registered and has an auth token
     if not auth_token:
-        await update.message.reply_text(loc.get_string("not_registered_for_profile", lang=lang))
+        await update.message.reply_text(
+            loc.get_string("not_registered_for_profile", lang=lang),
+            reply_markup=get_registration_keyboard(lang)
+        )
         return
 
     # Fetch profile data from the backend using the auth token
@@ -51,6 +54,11 @@ async def login_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """
     user = update.effective_user
     lang = context.user_data.get("lang", DEFAULT_LANGUAGE)
+
+    # Check if user is already registered
+    if context.user_data.get('is_registered'):
+        await update.message.reply_text(loc.get_string("already_registered", lang=lang))
+        return
 
     await update.message.reply_text(loc.get_string("processing_login", lang=lang))
     api_response = await api_client.start_telegram_login(telegram_id=user.id)

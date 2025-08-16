@@ -46,5 +46,8 @@
   "new_post_button": "📝 New Post",
   "logout_button": "🔐 Logout",
   "login_button": "Login",
-  "about_button": "About Us"
+  "about_button": "About Us",
+
+  "already_registered": "You are already logged in."
+
 }

@@ -46,6 +46,8 @@
   "new_post_button": "📝 پست جدید",
   "logout_button": "🔐 خروج",
   "login_button": "ورود",
-  "about_button": "درباره ما"
+  "about_button": "درباره ما",
+
+  "already_registered": "شما از قبل وارد سیستم شده‌اید."
 
 }
