@@ -11,7 +11,7 @@ from src.bot.handlers.command_handlers import (
     show_profile,
     logout_command
 )
-from src.bot.scenarios.start_scenario import change_language_command, start
+# We no longer import change_language_command here as it's handled by ConversationHandler
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +29,6 @@ async def handle_text_message(update: Update, context: ContextTypes.DEFAULT_TYPE
         loc.get_string("about_button", lang): about_us,
         loc.get_string("profile_button", lang): show_profile,
         loc.get_string("logout_button", lang): logout_command,
-        loc.get_string("change_language_button", lang): change_language_command,
     }
 
     if text in button_handlers:

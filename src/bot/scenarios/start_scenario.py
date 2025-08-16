@@ -93,7 +93,14 @@ async def language_selected(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 # Add the 'change_language_command' as an entry point as well
 language_conversation_handler = ConversationHandler(
-    entry_points=[CommandHandler("start", start), CommandHandler("change_language", change_language_command)],
+    entry_points=[
+        CommandHandler("start", start),
+        CommandHandler("change_language", change_language_command),
+        MessageHandler(filters.Regex(
+            "^" + loc.get_string("change_language_button", "fa") + "$|^" + loc.get_string("change_language_button",
+                                                                                          "en") + "$"),
+                       change_language_command)
+    ],
     states={
         LANGUAGE_SELECTION: [CallbackQueryHandler(language_selected, pattern="^lang_")],
     },
