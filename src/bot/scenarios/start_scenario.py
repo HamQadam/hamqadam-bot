@@ -32,7 +32,11 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         # Check if user is not registered and send the inline registration button
         if not is_registered:
             keyboard = [
-                [InlineKeyboardButton(loc.get_string("register_button", user_lang), callback_data="register_user")]]
+                [
+                    InlineKeyboardButton(loc.get_string("register_button", user_lang), callback_data="register_user"),
+                    InlineKeyboardButton(loc.get_string("login_button", user_lang), callback_data="login_user")
+                ]
+            ]
             await update.message.reply_text(loc.get_string("registration_prompt", user_lang),
                                             reply_markup=InlineKeyboardMarkup(keyboard))
 
@@ -96,7 +100,12 @@ async def language_selected(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     # Send the registration button if the user is not registered
     if not is_registered:
-        keyboard = [[InlineKeyboardButton(loc.get_string("register_button", lang_code), callback_data="register_user")]]
+        keyboard = [
+            [
+                InlineKeyboardButton(loc.get_string("register_button", lang_code), callback_data="register_user"),
+                InlineKeyboardButton(loc.get_string("login_button", lang_code), callback_data="login_user")
+            ]
+        ]
         await update.effective_chat.send_message(loc.get_string("registration_prompt", lang_code),
                                                  reply_markup=InlineKeyboardMarkup(keyboard))
 
