@@ -40,6 +40,12 @@
   "login_failed": "مشکلی در فرآیند ورود پیش آمد. لطفا دوباره تلاش کنید.",
   "logout_success": "شما با موفقیت از سیستم خارج شدید.",
   "not_logged_in": "شما از قبل وارد سیستم نشده‌اید.",
-  "change_language_button": "تغییر زبان"
+  "change_language_button": "تغییر زبان",
+
+  "profile_button": "👤 پروفایل من",
+  "new_post_button": "📝 پست جدید",
+  "logout_button": "🔐 خروج",
+  "login_button": "ورود",
+  "about_button": "درباره ما"
 
 }

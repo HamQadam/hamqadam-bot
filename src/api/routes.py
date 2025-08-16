@@ -1,28 +1,102 @@
 # src/api/routes.py
-from fastapi import APIRouter, Request, Depends
+from fastapi import APIRouter, Request, Depends, HTTPException, status
 from pydantic import BaseModel
+from typing import Optional # Use 'Optional' for Python 3.9 compatibility
 from src.api.security import verify_api_key
 
-# --- Pydantic Model for Input Data ---
+# --- Pydantic Models for Input Data ---
+
 class NotificationPayload(BaseModel):
-    chat_id: int
+    """Payload for simple text notifications."""
+    chat_id: str
     message: str
+
+class SendMessagePayload(BaseModel):
+    """Payload for sending text messages with rich formatting and reply."""
+    chat_id: str
+    message: str
+    reply_to_message_id: Optional[int] = None
+    parse_mode: Optional[str] = None # e.g., "MarkdownV2", "HTML"
+
+class SendPhotoPayload(BaseModel):
+    """Payload for sending a photo."""
+    chat_id: str
+    photo_url: str
+    caption: Optional[str] = None
+    reply_to_message_id: Optional[int] = None
+
+class SendVideoPayload(BaseModel):
+    """Payload for sending a video."""
+    chat_id: str
+    video_url: str
+    caption: Optional[str] = None
+    reply_to_message_id: Optional[int] = None
+
+class ForwardMessagePayload(BaseModel):
+    """Payload for forwarding a message."""
+    from_chat_id: str
+    message_id: int
+    to_chat_id: str
 
 # --- API Router ---
 api_router = APIRouter()
 
-
 @api_router.post("/notify", dependencies=[Depends(verify_api_key)])
 async def send_notification(payload: NotificationPayload, request: Request):
     """
-    An endpoint to send notifications, callable by other services.
+    An endpoint to send simple text notifications, callable by other services.
     This endpoint is protected by an API Key.
     """
     telegram_app = request.app.state.telegram_app
-
     await telegram_app.bot.send_message(
         chat_id=payload.chat_id,
         text=payload.message
     )
-
     return {"status": "success", "message_sent_to": payload.chat_id}
+
+@api_router.post("/messages/send", dependencies=[Depends(verify_api_key)])
+async def send_telegram_message(payload: SendMessagePayload, request: Request):
+    """Sends a text message with optional rich formatting and reply."""
+    telegram_app = request.app.state.telegram_app
+    await telegram_app.bot.send_message(
+        chat_id=payload.chat_id,
+        text=payload.message,
+        reply_to_message_id=payload.reply_to_message_id,
+        parse_mode=payload.parse_mode
+    )
+    return {"status": "success", "message_sent_to": payload.chat_id}
+
+@api_router.post("/messages/send_photo", dependencies=[Depends(verify_api_key)])
+async def send_telegram_photo(payload: SendPhotoPayload, request: Request):
+    """Sends a photo with an optional caption and reply."""
+    telegram_app = request.app.state.telegram_app
+    await telegram_app.bot.send_photo(
+        chat_id=payload.chat_id,
+        photo=payload.photo_url,
+        caption=payload.caption,
+        reply_to_message_id=payload.reply_to_message_id
+    )
+    return {"status": "success", "message_sent_to": payload.chat_id}
+
+@api_router.post("/messages/send_video", dependencies=[Depends(verify_api_key)])
+async def send_telegram_video(payload: SendVideoPayload, request: Request):
+    """Sends a video with an optional caption and reply."""
+    telegram_app = request.app.state.telegram_app
+    await telegram_app.bot.send_video(
+        chat_id=payload.chat_id,
+        video=payload.video_url,
+        caption=payload.caption,
+        reply_to_message_id=payload.reply_to_message_id
+    )
+    return {"status": "success", "message_sent_to": payload.chat_id}
+
+@api_router.post("/messages/forward", dependencies=[Depends(verify_api_key)])
+async def forward_telegram_message(payload: ForwardMessagePayload, request: Request):
+    """Forwards any message type from one chat to another."""
+    telegram_app = request.app.state.telegram_app
+    await telegram_app.bot.forward_message(
+        chat_id=payload.to_chat_id,
+        from_chat_id=payload.from_chat_id,
+        message_id=payload.message_id
+    )
+    return {"status": "success", "message_forwarded_to": payload.to_chat_id}

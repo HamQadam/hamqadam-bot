@@ -40,5 +40,11 @@
   "login_failed": "There was a problem with the login process. Please try again.",
   "logout_success": "You have been logged out successfully.",
   "not_logged_in": "You are not logged in.",
-  "change_language_button": "Change Language"
+  "change_language_button": "Change Language",
+
+  "profile_button": "👤 My Profile",
+  "new_post_button": "📝 New Post",
+  "logout_button": "🔐 Logout",
+  "login_button": "Login",
+  "about_button": "About Us"
 }

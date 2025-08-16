@@ -1,6 +1,6 @@
-from telegram import Update, InlineKeyboardMarkup, InlineKeyboardButton
+from telegram import Update, ReplyKeyboardMarkup, InlineKeyboardMarkup, InlineKeyboardButton
 from telegram.ext import ContextTypes, CommandHandler, ConversationHandler, CallbackQueryHandler
-from src.bot.keyboards import get_start_keyboard, get_language_selection_keyboard
+from src.bot.keyboards import get_start_keyboard, get_registration_keyboard
 from src.localization.localization import loc
 from src.config import DEFAULT_LANGUAGE
 
@@ -17,14 +17,21 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         # If language is set, send the main keyboard and end the conversation
         user = update.effective_user
         welcome_text = loc.get_string("welcome_message", lang=user_lang, name=user.first_name)
-        reply_markup = get_start_keyboard(is_registered=context.user_data.get('is_registered', False), lang=user_lang)
+        is_registered = context.user_data.get('is_registered', False)
+        reply_markup = get_start_keyboard(is_registered, user_lang)
         await update.message.reply_text(welcome_text, reply_markup=reply_markup)
         return ConversationHandler.END
     else:
         # Prompt the user to choose a language using an inline keyboard
+        keyboard = [[
+            InlineKeyboardButton("فارسی", callback_data="lang_fa"),
+            InlineKeyboardButton("English", callback_data="lang_en")
+        ]]
+        reply_markup = InlineKeyboardMarkup(keyboard)
+
         await update.message.reply_text(
             "لطفاً زبان خود را انتخاب کنید:\n Please choose your language:",
-            reply_markup=get_language_selection_keyboard()
+            reply_markup=reply_markup
         )
         return LANGUAGE_SELECTION
 
@@ -33,9 +40,15 @@ async def change_language_command(update: Update, context: ContextTypes.DEFAULT_
     """
     Allows the user to change their language at any time.
     """
+    keyboard = [[
+        InlineKeyboardButton("فارسی", callback_data="lang_fa"),
+        InlineKeyboardButton("English", callback_data="lang_en")
+    ]]
+    reply_markup = InlineKeyboardMarkup(keyboard)
+
     await update.message.reply_text(
         "لطفاً زبان خود را انتخاب کنید:\n Please choose your language:",
-        reply_markup=get_language_selection_keyboard()
+        reply_markup=reply_markup
     )
     return LANGUAGE_SELECTION
 
@@ -52,9 +65,14 @@ async def language_selected(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     user = query.from_user
     welcome_text = loc.get_string("welcome_message", lang=lang_code, name=user.first_name)
-    reply_markup = get_start_keyboard(is_registered=context.user_data.get('is_registered', False), lang=lang_code)
+    is_registered = context.user_data.get('is_registered', False)
+    reply_markup = get_start_keyboard(is_registered, lang_code)
 
-    await query.edit_message_text(text=welcome_text, reply_markup=reply_markup)
+    # Edit the previous message to remove the inline keyboard
+    await query.edit_message_reply_markup(reply_markup=None)
+
+    # Send a new message with the welcome text and the new reply keyboard
+    await update.effective_chat.send_message(text=welcome_text, reply_markup=reply_markup)
     return ConversationHandler.END
 
 

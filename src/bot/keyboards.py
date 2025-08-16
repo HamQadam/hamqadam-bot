@@ -1,6 +1,9 @@
 from telegram import ReplyKeyboardMarkup, InlineKeyboardMarkup, InlineKeyboardButton
 from src.localization.localization import loc
 
+from telegram import ReplyKeyboardMarkup, InlineKeyboardMarkup, InlineKeyboardButton
+from src.localization.localization import loc
+
 def get_start_keyboard(is_registered: bool, lang: str) -> ReplyKeyboardMarkup:
     """
     Returns the appropriate keyboard for the user based on their registration status.
