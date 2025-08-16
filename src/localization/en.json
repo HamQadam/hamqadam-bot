@@ -48,6 +48,9 @@
   "login_button": "Login",
   "about_button": "About Us",
 
-  "already_registered": "You are already logged in."
+  "already_registered": "You are already logged in.",
+
+  "default_message": "I didn't understand your message. 😕",
+  "registration_prompt": "👇 To get started, please register:"
 
 }

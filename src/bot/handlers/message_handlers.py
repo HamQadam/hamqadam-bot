@@ -11,7 +11,7 @@ from src.bot.handlers.command_handlers import (
     show_profile,
     logout_command
 )
-from src.bot.scenarios.start_scenario import change_language_command
+from src.bot.scenarios.start_scenario import change_language_command, start
 
 logger = logging.getLogger(__name__)
 
