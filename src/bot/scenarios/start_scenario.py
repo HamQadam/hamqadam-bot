@@ -1,3 +1,4 @@
+import logging
 from telegram import Update, ReplyKeyboardMarkup, InlineKeyboardMarkup, InlineKeyboardButton
 from telegram.ext import ContextTypes, CommandHandler, ConversationHandler, CallbackQueryHandler, MessageHandler, \
     filters
@@ -13,6 +14,12 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """
     Start command: Asks the user to select a language if not already set.
     """
+    # Security check: Only allow this command in private chats for security reasons.
+    if update.effective_chat.type != 'private':
+        lang = context.user_data.get("lang", DEFAULT_LANGUAGE)
+        await update.message.reply_text(loc.get_string("private_chat_required", lang))
+        return ConversationHandler.END
+
     user_lang = context.user_data.get("lang")
     if user_lang:
         # If language is set, send the main keyboard
@@ -48,6 +55,11 @@ async def change_language_command(update: Update, context: ContextTypes.DEFAULT_
     """
     Allows the user to change their language at any time.
     """
+    if update.effective_chat.type != 'private':
+        lang = context.user_data.get("lang", DEFAULT_LANGUAGE)
+        await update.message.reply_text(loc.get_string("private_chat_required", lang))
+        return ConversationHandler.END
+
     keyboard = [[
         InlineKeyboardButton("فارسی", callback_data="lang_fa"),
         InlineKeyboardButton("English", callback_data="lang_en")

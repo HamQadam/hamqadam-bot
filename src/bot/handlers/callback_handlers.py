@@ -1,6 +1,6 @@
 # src/bot/handlers/callback_handlers.py
 import logging
-from telegram import Update
+from telegram import Update, InlineKeyboardMarkup, InlineKeyboardButton
 from telegram.ext import ContextTypes, CallbackQueryHandler
 
 from src.config import DEFAULT_LANGUAGE
@@ -21,7 +21,13 @@ async def handle_registration_callback(update: Update, context: ContextTypes.DEF
     await query.answer()
 
     user = query.from_user
-    lang = user.language_code if user.language_code in loc.strings else DEFAULT_LANGUAGE
+    lang = context.user_data.get("lang", user.language_code if user.language_code in loc.strings else DEFAULT_LANGUAGE)
+
+    # Security check: Only allow this process in private chats.
+    if update.effective_chat.type != 'private':
+        # This message will be sent to the group, but without sensitive info
+        await query.edit_message_text(loc.get_string("private_chat_required", lang))
+        return
 
     # Show a processing message
     await query.edit_message_text(text=loc.get_string("processing_registration", lang=lang))
