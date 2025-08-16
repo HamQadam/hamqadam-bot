@@ -31,5 +31,13 @@
   "user_muted":"I'm sorry {user.name}, but you'd better be quiet for an hour.",
   "mute_error":"There was a problem muting the user:{e}",
   "user_unmuted":"My friend{name}, you can speak now",
-  "stop_mute_error":"Unfortunately, there was a problem unmuting:{e}"
+  "stop_mute_error":"Unfortunately, there was a problem unmuting:{e}",
+
+  "processing_registration": "Preparing registration link...",
+  "registration_link_message": "To complete your registration, please click the link below:\n {register_url}",
+  "processing_login": "Preparing login link...",
+  "login_link_message": "To log in to your account, please click the link below:\n {login_url}",
+  "login_failed": "There was a problem with the login process. Please try again.",
+  "logout_success": "You have been logged out successfully.",
+  "not_logged_in": "You are not logged in."
 }
