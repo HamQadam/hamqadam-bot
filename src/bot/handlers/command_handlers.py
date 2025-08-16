@@ -1,4 +1,5 @@
 # src/bot/handlers/command_handlers.py
+import logging
 from telegram import Update, ReplyKeyboardMarkup, ChatPermissions
 from telegram.constants import ParseMode
 from telegram.ext import ContextTypes, CommandHandler
@@ -12,11 +13,13 @@ api_client = CoreAPIClient()
 
 async def say_hello(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """
-    Handles the /start command and displays the welcome message
-    with a registration button.
+    Handles the /hello command and displays the hello message.
     """
-    # This handler is now handled by start_scenario
-    pass
+    user = update.effective_user
+    lang = context.user_data.get("lang", DEFAULT_LANGUAGE)
+    hello_text = loc.get_string("hello_message", lang=lang, name=user.first_name)
+    await update.message.reply_text(hello_text)
+
 
 async def show_profile(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """

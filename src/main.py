@@ -39,6 +39,8 @@ async def lifespan(app: FastAPI):
     telegram_app.add_handler(login_handler)
     telegram_app.add_handler(logout_handler)
     telegram_app.add_handler(registration_handler)
+    telegram_app.add_handler(say_hello_handler)
+    telegram_app.add_handler(about_handler)
 
     # The text message handler must be last to act as a fallback
     telegram_app.add_handler(text_message_handler)
