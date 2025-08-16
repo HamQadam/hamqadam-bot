@@ -3,7 +3,8 @@ from fastapi import APIRouter, Request, Depends, HTTPException, status
 from pydantic import BaseModel
 from typing import Optional # Use 'Optional' for Python 3.9 compatibility
 from src.api.security import verify_api_key
-
+from src.localization.localization import loc
+from src.bot.keyboards import get_start_keyboard
 # --- Pydantic Models for Input Data ---
 
 class NotificationPayload(BaseModel):
@@ -38,8 +39,15 @@ class ForwardMessagePayload(BaseModel):
     message_id: int
     to_chat_id: str
 
+
+class LoginNotificationPayload(BaseModel):
+    """Payload for a login notification."""
+    chat_id: str
+
+
 # --- API Router ---
 api_router = APIRouter()
+
 
 @api_router.post("/notify", dependencies=[Depends(verify_api_key)])
 async def send_notification(payload: NotificationPayload, request: Request):
@@ -100,3 +108,32 @@ async def forward_telegram_message(payload: ForwardMessagePayload, request: Requ
         message_id=payload.message_id
     )
     return {"status": "success", "message_forwarded_to": payload.to_chat_id}
+
+
+
+@api_router.post("/notify/login", dependencies=[Depends(verify_api_key)])
+async def handle_login_notification(payload: LoginNotificationPayload, request: Request):
+    """
+    Receives a login/register notification from the web backend and notifies the user.
+    """
+    telegram_app = request.app.state.telegram_app
+
+    # We need to retrieve user data to determine the language
+    # This requires a new helper function or a database lookup in your bot.
+    # For now, let's assume a default language.
+    lang = "fa"
+
+    # Send a confirmation message to the user.
+    # Note: This is a simplified example. You might need to fetch the user's name
+    # from your backend or store it in the bot's user_data.
+    try:
+        message = loc.get_string("web_login_successful", lang)
+        await telegram_app.bot.send_message(
+            chat_id=payload.chat_id,
+            text=message,
+            reply_markup=get_start_keyboard(is_registered=True, lang=lang)
+        )
+        return {"status": "success", "message": "Notification sent."}
+    except Exception as e:
+        # It's okay if the bot fails to send a message, it shouldn't fail the backend's request
+        return {"status": "error", "message": f"Failed to send message: {e}"}
