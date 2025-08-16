@@ -6,15 +6,20 @@ from telegram.ext import Application
 from src import config
 
 # Import handlers
-from src.bot.handlers.command_handlers import profile_handler, say_hello_handler, test_handler,about_handler,pin_handler,mute_handler,unmute_handler
+from src.bot.handlers.command_handlers import (
+    profile_handler,
+    say_hello_handler,
+    about_handler,
+    login_handler,
+    logout_handler
+)
 from src.bot.handlers.callback_handlers import registration_handler
 from src.bot.handlers.message_handlers import text_message_handler
-# Import the new scenario handler
-from src.bot.scenarios.post_creation_scenario import post_creation_handler
-from src.api.routes import api_router
 from src.bot.scenarios.start_scenario import language_conversation_handler
+from src.bot.scenarios.post_creation_scenario import post_creation_handler
 
-# ... (Logging configuration remains the same) ...
+from src.api.routes import api_router
+
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     level=config.LOGGING_LEVEL,
@@ -22,31 +27,30 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 async def lifespan(app: FastAPI):
-    # ... (startup logic) ...
     telegram_app = Application.builder().token(config.BOT_TOKEN).build()
 
     # --- Register Handlers ---
-    # IMPORTANT: ConversationHandler must be added BEFORE other message handlers
-    # to correctly capture user input during the conversation.
+    # Conversation Handlers must be added first
+    telegram_app.add_handler(language_conversation_handler)
     telegram_app.add_handler(post_creation_handler)
 
     # Other handlers
-    telegram_app.add_handler(say_hello_handler)
-    telegram_app.add_handler(language_conversation_handler)
     telegram_app.add_handler(profile_handler)
+    telegram_app.add_handler(login_handler)
+    telegram_app.add_handler(logout_handler)
     telegram_app.add_handler(registration_handler)
+
+    # The text message handler must be last to act as a fallback
     telegram_app.add_handler(text_message_handler)
-    telegram_app.add_handler(pin_handler)
-    telegram_app.add_handler(test_handler)
-    telegram_app.add_handler(about_handler)
-    telegram_app.add_handler(mute_handler)
-    telegram_app.add_handler(unmute_handler)
 
+    # --- Disabled Handlers as per request ---
+    # The following handlers are commented out to focus on core functionality.
+    # telegram_app.add_handler(say_hello_handler) # Replaced by the start conversation
+    # telegram_app.add_handler(pin_handler)
+    # telegram_app.add_handler(test_handler)
+    # telegram_app.add_handler(mute_handler)
+    # telegram_app.add_handler(unmute_handler)
 
-
-
-
-    # ... (rest of the lifespan function) ...
     app.state.telegram_app = telegram_app
     await telegram_app.initialize()
     await telegram_app.start()

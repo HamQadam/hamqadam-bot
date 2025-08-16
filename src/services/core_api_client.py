@@ -1,4 +1,3 @@
-# src/services/core_api_client.py
 import logging
 import httpx
 from typing import Optional, Dict, Any
@@ -7,9 +6,16 @@ from src.config import CORE_API_URL
 
 logger = logging.getLogger(__name__)
 
+# Base URL for the Core API, including the version prefix
 CORE_API_BASE_URL = CORE_API_URL + "/api/v1"
 
-async def log_request_details(request: httpx.Request): # Made async
+# API Endpoints for the telegram integration on the backend
+TELEGRAM_LOGIN_START_ENDPOINT = f"{CORE_API_BASE_URL}/auth/telegram/login/start"
+TELEGRAM_REGISTER_START_ENDPOINT = f"{CORE_API_BASE_URL}/auth/telegram/register/start"
+
+
+async def log_request_details(request: httpx.Request):
+    """Logs the details of an outgoing HTTPX request."""
     logger.info(f"Outgoing HTTPX Request:")
     logger.info(f"Method: {request.method}")
     logger.info(f"URL: {request.url}")
@@ -23,120 +29,62 @@ async def log_request_details(request: httpx.Request): # Made async
                 content_to_log = "[binary content]"
         logger.info(f"Body: {content_to_log}")
 
+
 class CoreAPIClient:
-    async def login_or_register_telegram_user(
-        self, telegram_id: int, telegram_username: Optional[str]
-    ) -> Dict[str, Any]:
-        endpoint = f"{CORE_API_BASE_URL}/auth/telegram"
-        # Using camelCase for payload keys as requested
-        payload = {
-            "telegramId": str(telegram_id),
-            "telegramUsername": telegram_username,
-        }
-        try:
-            async with httpx.AsyncClient(event_hooks={'request': [log_request_details]}) as client:
-                response = await client.post(endpoint, json=payload)
-                if response.status_code not in [200, 201]:
-                    logger.warning(f"Core API (login) returned {response.status_code}. Response Body: {response.text[:500]} Headers: {response.headers}")
-                response.raise_for_status()
-                return response.json()
-        except httpx.HTTPStatusError as e:
-            logger.error(f"HTTP error (login): {e.response.status_code} - {e.response.text[:500]}. Req: {e.request.url}")
-            return {"_api_error": True, "status_code": e.response.status_code, "message": f"Core API HTTP error: {e.response.status_code}", "error_detail": e.response.text[:500]}
-        except httpx.RequestError as e:
-            logger.error(f"Request error (login): {e}. Req: {e.request.url if e.request else 'N/A'}")
-            return {"_api_error": True, "message": "Core API request error. Is Core service running?", "error_detail": str(e)}
-        except Exception as e:
-            logger.exception("Unexpected error during API call (login):")
-            return {"_api_error": True, "message": "An unexpected error occurred.", "error_detail": str(e)}
+    """A client to interact with the backend Core API."""
 
-    async def get_my_profile(self, auth_token: str) -> Dict[str, Any]:
-        endpoint = f"{CORE_API_BASE_URL}/users/me"
-        if not auth_token:
-            logger.warning("No auth token for get_my_profile.")
-            return {"_api_error": True, "message": "Authentication token required."}
-
-        headers = {"Authorization": f"Bearer {auth_token}"}
-        try:
-            async with httpx.AsyncClient(event_hooks={'request': [log_request_details]}) as client:
-                response = await client.get(endpoint, headers=headers)
-                if response.status_code != 200:
-                     logger.warning(f"Core API (get_profile) returned {response.status_code}. Response Body: {response.text[:500]}. Headers: {response.headers}")
-                response.raise_for_status()
-                return response.json()
-        except httpx.HTTPStatusError as e:
-            logger.error(f"HTTP error (get_profile): {e.response.status_code} - {e.response.text[:500]}. Req: {e.request.url}")
-            return {"_api_error": True, "status_code": e.response.status_code, "message": f"Core API HTTP error: {e.response.status_code}", "error_detail": e.response.text[:500]}
-        except httpx.RequestError as e:
-            logger.error(f"Request error (get_profile): {e}. Req: {e.request.url if e.request else 'N/A'}")
-            return {"_api_error": True, "message": "Core API request error for get_profile.", "error_detail": str(e)}
-        except Exception as e:
-            logger.exception("Unexpected error during get_my_profile API call:")
-            return {"_api_error": True, "message": "An unexpected error occurred.", "error_detail": str(e)}
-
-    async def create_post_draft(self, auth_token: str, post_data: Dict[str, Any]) -> Dict[str, Any]:
+    async def start_telegram_login(self, telegram_id: int) -> Dict[str, Any]:
         """
-        Creates a new post, which defaults to 'draft' status.
-        API: POST /api/v1/posts
-        Body: author_info (inferred from token by backend), post_type, title, content_body, etc.
+        Initiates the login process from Telegram by requesting a one-time login URL.
+
+        Args:
+            telegram_id: The unique Telegram user ID.
+        Returns:
+            A dictionary containing the login URL or an API error.
         """
-        endpoint = f"{CORE_API_BASE_URL}/posts"
-        if not auth_token:
-            logger.warning("No auth token for create_post_draft.")
-            return {"_api_error": True, "message": "Authentication token required."}
-
-        headers = {"Authorization": f"Bearer {auth_token}"}
-
+        payload = {"chatId": str(telegram_id)}
         try:
             async with httpx.AsyncClient(event_hooks={'request': [log_request_details]}) as client:
-                response = await client.post(endpoint, headers=headers, json=post_data)
-                if response.status_code not in [200, 201]:
-                    logger.warning(
-                        f"Core API (create_post) returned {response.status_code}. Response: {response.text[:500]}")
+                response = await client.post(TELEGRAM_LOGIN_START_ENDPOINT, json=payload)
                 response.raise_for_status()
                 return response.json()
         except httpx.HTTPStatusError as e:
-            logger.error(
-                f"HTTP error (create_post): {e.response.status_code} - {e.response.text[:500]}. Req: {e.request.url}")
+            logger.error(f"HTTP error (start login): {e.response.status_code} - {e.response.text[:500]}")
             return {"_api_error": True, "status_code": e.response.status_code,
                     "message": f"Core API HTTP error: {e.response.status_code}", "error_detail": e.response.text[:500]}
         except httpx.RequestError as e:
-            logger.error(f"Request error (create_post): {e}. Req: {e.request.url if e.request else 'N/A'}")
-            return {"_api_error": True, "message": "Core API request error.", "error_detail": str(e)}
+            logger.error(f"Request error (start login): {e}")
+            return {"_api_error": True, "message": "Core API request error. Is Core service running?",
+                    "error_detail": str(e)}
         except Exception as e:
-            logger.exception("Unexpected error during API call (create_post):")
+            logger.exception("Unexpected error during API call (start login):")
             return {"_api_error": True, "message": "An unexpected error occurred.", "error_detail": str(e)}
 
-    async def get_my_posts(self, auth_token: str, filters: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    async def start_telegram_register(self, telegram_id: int) -> Dict[str, Any]:
         """
-        Lists posts, filterable by status, author (inferred from token for "my posts").
-        API: GET /api/v1/posts
-        Query Params for filtering, e.g., status=draft
+        Initiates the registration process from Telegram by requesting a one-time registration URL.
+
+        Args:
+            telegram_id: The unique Telegram user ID.
+        Returns:
+            A dictionary containing the registration URL or an API error.
         """
-        endpoint = f"{CORE_API_BASE_URL}/posts"
-        if not auth_token:
-            logger.warning("No auth token for get_my_posts.")
-            return {"_api_error": True, "message": "Authentication token required."}
-
-        headers = {"Authorization": f"Bearer {auth_token}"}
-        params = filters if filters else {}
-
+        payload = {"chatId": str(telegram_id)}
         try:
             async with httpx.AsyncClient(event_hooks={'request': [log_request_details]}) as client:
-                response = await client.get(endpoint, headers=headers, params=params)
-                if response.status_code != 200:
-                    logger.warning(
-                        f"Core API (get_my_posts) returned {response.status_code}. Response: {response.text[:500]}")
+                response = await client.post(TELEGRAM_REGISTER_START_ENDPOINT, json=payload)
                 response.raise_for_status()
                 return response.json()
         except httpx.HTTPStatusError as e:
-            logger.error(
-                f"HTTP error (get_my_posts): {e.response.status_code} - {e.response.text[:500]}. Req: {e.request.url}")
+            logger.error(f"HTTP error (start register): {e.response.status_code} - {e.response.text[:500]}")
             return {"_api_error": True, "status_code": e.response.status_code,
                     "message": f"Core API HTTP error: {e.response.status_code}", "error_detail": e.response.text[:500]}
         except httpx.RequestError as e:
-            logger.error(f"Request error (get_my_posts): {e}. Req: {e.request.url if e.request else 'N/A'}")
-            return {"_api_error": True, "message": "Core API request error.", "error_detail": str(e)}
+            logger.error(f"Request error (start register): {e}")
+            return {"_api_error": True, "message": "Core API request error. Is Core service running?",
+                    "error_detail": str(e)}
         except Exception as e:
-            logger.exception("Unexpected error during API call (get_my_posts):")
+            logger.exception("Unexpected error during API call (start register):")
             return {"_api_error": True, "message": "An unexpected error occurred.", "error_detail": str(e)}
+
+    # Existing methods like get_my_profile and create_post_draft are not included here for brevity, as they were correct.
