@@ -1,58 +1,67 @@
-from telegram import Update, ReplyKeyboardMarkup
-from telegram.ext import ContextTypes, CommandHandler, ConversationHandler, MessageHandler, filters
-from src.bot.keyboards import get_start_keyboard
+from telegram import Update, InlineKeyboardMarkup, InlineKeyboardButton
+from telegram.ext import ContextTypes, CommandHandler, ConversationHandler, CallbackQueryHandler
+from src.bot.keyboards import get_start_keyboard, get_language_selection_keyboard
 from src.localization.localization import loc
 from src.config import DEFAULT_LANGUAGE
 
 # --- Define Conversation States ---
 LANGUAGE_SELECTION = 1
-LANGUAGE_CHOICES = [
-    ["فارسی", "English"]
-]
+
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """
     Start command: Asks the user to select a language if not already set.
     """
-    # Check if a language has been set for the user
-    if context.user_data.get("lang"):
-        lang = context.user_data["lang"]
+    user_lang = context.user_data.get("lang")
+    if user_lang:
+        # If language is set, send the main keyboard and end the conversation
         user = update.effective_user
-        welcome_text = loc.get_string("welcome_message", lang=lang, name=user.first_name)
-        reply_markup = get_start_keyboard(lang=lang)
+        welcome_text = loc.get_string("welcome_message", lang=user_lang, name=user.first_name)
+        reply_markup = get_start_keyboard(is_registered=context.user_data.get('is_registered', False), lang=user_lang)
         await update.message.reply_text(welcome_text, reply_markup=reply_markup)
         return ConversationHandler.END
+    else:
+        # Prompt the user to choose a language using an inline keyboard
+        await update.message.reply_text(
+            "لطفاً زبان خود را انتخاب کنید:\n Please choose your language:",
+            reply_markup=get_language_selection_keyboard()
+        )
+        return LANGUAGE_SELECTION
 
-    # If language is not set, prompt the user to choose
-    reply_markup_language = ReplyKeyboardMarkup(LANGUAGE_CHOICES, resize_keyboard=True, one_time_keyboard=True)
-    await update.message.reply_text("لطفاً زبان خود را انتخاب کنید:\n Please choose your language:", reply_markup=reply_markup_language)
+
+async def change_language_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """
+    Allows the user to change their language at any time.
+    """
+    await update.message.reply_text(
+        "لطفاً زبان خود را انتخاب کنید:\n Please choose your language:",
+        reply_markup=get_language_selection_keyboard()
+    )
     return LANGUAGE_SELECTION
+
 
 async def language_selected(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """
-    Handles the language selection and updates the user's data.
+    Handles the language selection from the inline keyboard.
     """
-    text = update.message.text
-    if text=="فارسی":
-        lang = "fa"
-    elif text=="English":
-        lang = "en"
-    else:
-        # Fallback to default if the language is not recognized
-        lang = DEFAULT_LANGUAGE
+    query = update.callback_query
+    await query.answer()
 
-    context.user_data["lang"] = lang
-    user = update.effective_user
-    welcome_text = loc.get_string("welcome_message", lang=lang, name=user.first_name)
-    reply_markup = get_start_keyboard(lang=lang)
-    await update.message.reply_text(welcome_text, reply_markup=reply_markup)
+    lang_code = query.data.split("_")[1]
+    context.user_data["lang"] = lang_code
+
+    user = query.from_user
+    welcome_text = loc.get_string("welcome_message", lang=lang_code, name=user.first_name)
+    reply_markup = get_start_keyboard(is_registered=context.user_data.get('is_registered', False), lang=lang_code)
+
+    await query.edit_message_text(text=welcome_text, reply_markup=reply_markup)
     return ConversationHandler.END
 
 
 language_conversation_handler = ConversationHandler(
-    entry_points=[CommandHandler("start", start)],
+    entry_points=[CommandHandler("start", start), CommandHandler("change_language", change_language_command)],
     states={
-        LANGUAGE_SELECTION: [MessageHandler(filters.TEXT & ~filters.COMMAND, language_selected)],
+        LANGUAGE_SELECTION: [CallbackQueryHandler(language_selected, pattern="^lang_")],
     },
     fallbacks=[],
 )

@@ -39,5 +39,6 @@
   "login_link_message": "To log in to your account, please click the link below:\n {login_url}",
   "login_failed": "There was a problem with the login process. Please try again.",
   "logout_success": "You have been logged out successfully.",
-  "not_logged_in": "You are not logged in."
+  "not_logged_in": "You are not logged in.",
+  "change_language_button": "Change Language"
 }

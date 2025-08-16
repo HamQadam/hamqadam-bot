@@ -10,15 +10,7 @@ from src.services.core_api_client import CoreAPIClient
 
 # Initialize the API client
 api_client = CoreAPIClient()
-
-async def say_hello(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """
-    Handles the /hello command and displays the hello message.
-    """
-    user = update.effective_user
-    lang = context.user_data.get("lang", DEFAULT_LANGUAGE)
-    hello_text = loc.get_string("hello_message", lang=lang, name=user.first_name)
-    await update.message.reply_text(hello_text)
+logger = logging.getLogger(__name__)
 
 
 async def show_profile(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -44,13 +36,14 @@ async def show_profile(update: Update, context: ContextTypes.DEFAULT_TYPE):
             "profile_details",
             lang=lang,
             user_id=profile_data.get("id", "N/A"),
-            username=profile_data.get("email", user.username or "N/A"), # Using email as username
+            username=profile_data.get("email", user.username or "N/A"),  # Using email as username
             name=profile_data.get("fullName", user.full_name)
         )
         await update.message.reply_text(response_text, parse_mode=ParseMode.MARKDOWN)
     else:
         # Fallback if profile data is missing or API call failed
         await update.message.reply_text("Could not retrieve your profile information.")
+
 
 async def login_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """
@@ -65,9 +58,11 @@ async def login_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not api_response.get("_api_error") and "loginUrl" in api_response:
         response_text = loc.get_string("login_link_message", lang=lang, login_url=api_response["loginUrl"])
     else:
+        logger.error(f"Login failed for user {user.id}. API response: {api_response}")
         response_text = loc.get_string("login_failed", lang=lang)
 
     await update.message.reply_text(response_text)
+
 
 async def logout_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """
@@ -78,9 +73,20 @@ async def logout_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if 'auth_token' in context.user_data:
         del context.user_data['auth_token']
         context.user_data['is_registered'] = False
-        await update.message.reply_text(loc.get_string("logout_success", lang=lang))
+        await update.message.reply_text(loc.get_string("logout_success", lang=lang),
+                                        reply_markup=get_start_keyboard(False, lang))
     else:
         await update.message.reply_text(loc.get_string("not_logged_in", lang=lang))
+
+
+async def say_hello(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """
+    Handles the /hello command and displays the hello message.
+    """
+    user = update.effective_user
+    lang = context.user_data.get("lang", DEFAULT_LANGUAGE)
+    hello_text = loc.get_string("hello_message", lang=lang, name=user.first_name)
+    await update.message.reply_text(hello_text)
 
 
 async def about_us(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -90,7 +96,7 @@ async def about_us(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user = update.effective_user
     lang = context.user_data.get("lang", DEFAULT_LANGUAGE)
     about_us_text = loc.get_string("about_us", lang=lang, name=user.first_name)
-    reply_markup = get_start_keyboard(lang=lang)
+    reply_markup = get_start_keyboard(context.user_data.get('is_registered', False), lang)
     await update.message.reply_text(about_us_text, reply_markup=reply_markup)
 
 # The following "disruptive" handlers are commented out as requested.

@@ -2,7 +2,7 @@
 import logging
 import uvicorn
 from fastapi import FastAPI
-from telegram.ext import Application
+from telegram.ext import Application, CommandHandler
 from src import config
 
 # Import handlers
@@ -15,7 +15,7 @@ from src.bot.handlers.command_handlers import (
 )
 from src.bot.handlers.callback_handlers import registration_handler
 from src.bot.handlers.message_handlers import text_message_handler
-from src.bot.scenarios.start_scenario import language_conversation_handler
+from src.bot.scenarios.start_scenario import language_conversation_handler, change_language_command
 from src.bot.scenarios.post_creation_scenario import post_creation_handler
 
 from src.api.routes import api_router
@@ -41,6 +41,7 @@ async def lifespan(app: FastAPI):
     telegram_app.add_handler(registration_handler)
     telegram_app.add_handler(say_hello_handler)
     telegram_app.add_handler(about_handler)
+    telegram_app.add_handler(CommandHandler("change_language", change_language_command))
 
     # The text message handler must be last to act as a fallback
     telegram_app.add_handler(text_message_handler)
