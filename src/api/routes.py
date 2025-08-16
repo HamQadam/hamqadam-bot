@@ -5,6 +5,8 @@ from typing import Optional # Use 'Optional' for Python 3.9 compatibility
 from src.api.security import verify_api_key
 from src.localization.localization import loc
 from src.bot.keyboards import get_start_keyboard
+from telegram.ext import Application
+
 # --- Pydantic Models for Input Data ---
 
 class NotificationPayload(BaseModel):
@@ -40,10 +42,11 @@ class ForwardMessagePayload(BaseModel):
     to_chat_id: str
 
 
+# --- Pydantic Models for Input Data ---
 class LoginNotificationPayload(BaseModel):
     """Payload for a login notification."""
     chat_id: str
-
+    access_token: str
 
 # --- API Router ---
 api_router = APIRouter()
@@ -110,30 +113,37 @@ async def forward_telegram_message(payload: ForwardMessagePayload, request: Requ
     return {"status": "success", "message_forwarded_to": payload.to_chat_id}
 
 
-
 @api_router.post("/notify/login", dependencies=[Depends(verify_api_key)])
 async def handle_login_notification(payload: LoginNotificationPayload, request: Request):
     """
     Receives a login/register notification from the web backend and notifies the user.
     """
-    telegram_app = request.app.state.telegram_app
+    telegram_app: Application = request.app.state.telegram_app
 
-    # We need to retrieve user data to determine the language
-    # This requires a new helper function or a database lookup in your bot.
-    # For now, let's assume a default language.
-    lang = "fa"
-
-    # Send a confirmation message to the user.
-    # Note: This is a simplified example. You might need to fetch the user's name
-    # from your backend or store it in the bot's user_data.
     try:
+        # Access the user's context and update the login state
+        user_context = telegram_app.user_data.get(int(payload.chat_id))
+
+        # If user context doesn't exist, create a new one
+        if not user_context:
+            user_context = {}
+            telegram_app.user_data[int(payload.chat_id)] = user_context
+
+        # Store the access token and update the authentication status
+        user_context['is_authenticated'] = True
+        user_context['auth_token'] = payload.access_token
+
+        # Get user's language or use a default
+        lang = user_context.get("lang", "fa")
+
+        # Send a confirmation message to the user with the new keyboard
         message = loc.get_string("web_login_successful", lang)
+
         await telegram_app.bot.send_message(
             chat_id=payload.chat_id,
             text=message,
             reply_markup=get_start_keyboard(is_registered=True, lang=lang)
         )
-        return {"status": "success", "message": "Notification sent."}
+        return {"status": "success", "message": "Notification sent and user state updated."}
     except Exception as e:
-        # It's okay if the bot fails to send a message, it shouldn't fail the backend's request
-        return {"status": "error", "message": f"Failed to send message: {e}"}
+        return {"status": "error", "message": f"Failed to handle notification: {e}"}
