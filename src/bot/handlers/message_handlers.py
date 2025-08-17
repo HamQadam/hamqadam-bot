@@ -36,6 +36,9 @@ async def handle_text_message(update: Update, context: ContextTypes.DEFAULT_TYPE
         await button_handlers[text](update, context)
         return
 
+    if update.effective_chat.type != 'private':
+        return
+
     # Fallback for unrecognized messages
     await update.message.reply_text(loc.get_string("default_message", lang=lang))
 
