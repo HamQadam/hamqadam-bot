@@ -2,13 +2,8 @@ import os
 import google.generativeai as genai
 from dotenv import load_dotenv
 
-# بارگذاری متغیرهای محیطی از فایل .env
-load_dotenv()
+from src.config import GEMINI_API_KEY
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-
-
-# کلید API جمینای را از متغیرهای محیطی بخوان
 if not GEMINI_API_KEY:
     # اگر کلید پیدا نشد، یک خطا ایجاد کن تا برنامه متوقف شود
     raise ValueError("کلید API جمینای (GEMINI_API_KEY) در فایل .env پیدا نشد.")
@@ -70,5 +65,4 @@ async def generate_creative_response(user_message: str) -> str:
         # در صورت بروز خطا در ارتباط با API
         print(f"خطا در ارتباط با Gemini API: {e}")
         # یک پاسخ عمومی و دوستانه برای خطا برمی‌گردانیم
-        # return "ذهنم کمی آشفته است و نتوانستم پاسخی پیدا کنم. می‌توانیم در مورد چیز دیگری صحبت کنیم؟"
-        return f"خطا در ارتباط با Gemini API: {e}"
+        return "ذهنم کمی آشفته است و نتوانستم پاسخی پیدا کنم. می‌توانیم در مورد چیز دیگری صحبت کنیم؟"
