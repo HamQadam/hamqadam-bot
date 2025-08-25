@@ -39,8 +39,8 @@ async def handle_text_message(update: Update, context: ContextTypes.DEFAULT_TYPE
         await button_handlers[text](update, context)
         return
 
-    if update.effective_chat.type != 'private':
-        return
+    # if update.effective_chat.type != 'private':
+    #     return
 
         # --- بخش جدید: استفاده از هوش مصنوعی برای پاسخ‌گویی ---
     try:
