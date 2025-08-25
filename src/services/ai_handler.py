@@ -2,10 +2,11 @@ import os
 import google.generativeai as genai
 from dotenv import load_dotenv
 
-from src.config import GEMINI_API_KEY
-
 # بارگذاری متغیرهای محیطی از فایل .env
 load_dotenv()
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+
 
 # کلید API جمینای را از متغیرهای محیطی بخوان
 if not GEMINI_API_KEY:
