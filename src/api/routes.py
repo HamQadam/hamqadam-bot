@@ -112,38 +112,48 @@ async def forward_telegram_message(payload: ForwardMessagePayload, request: Requ
     )
     return {"status": "success", "message_forwarded_to": payload.to_chat_id}
 
-
 @api_router.post("/notify/login", dependencies=[Depends(verify_api_key)])
 async def handle_login_notification(payload: LoginNotificationPayload, request: Request):
     """
     Receives a login/register notification from the web backend and notifies the user.
+    Uses the persistence layer to correctly update user_data.
     """
     telegram_app: Application = request.app.state.telegram_app
+    chat_id = int(payload.chat_id)
 
     try:
-        # Access the user's context and update the login state
-        user_context = telegram_app.user_data.get(int(payload.chat_id))
+        # --- CORRECT WAY TO UPDATE USER_DATA ---
 
-        # If user context doesn't exist, create a new one
-        if not user_context:
-            user_context = {}
-            telegram_app.user_data[int(payload.chat_id)] = user_context
+        # 1. Get the current user data (or an empty dict if none exists)
+        # We get a copy to avoid trying to modify the read-only view.
+        current_data = telegram_app.user_data.get(chat_id, {})
+        updated_data = current_data.copy()
 
-        # Store the access token and update the authentication status
-        user_context['is_authenticated'] = True
-        user_context['auth_token'] = payload.access_token
+        # 2. Modify the copied dictionary
+        updated_data['is_authenticated'] = True
+        updated_data['auth_token'] = payload.access_token
+
+        # 3. Persist the entire updated dictionary back using the persistence layer
+        await telegram_app.persistence.update_user_data(
+            user_id=chat_id,
+            data=updated_data
+        )
+
+        # -----------------------------------------
 
         # Get user's language or use a default
-        lang = user_context.get("lang", "fa")
+        lang = updated_data.get("lang", "fa")
 
         # Send a confirmation message to the user with the new keyboard
         message = loc.get_string("web_login_successful", lang)
 
         await telegram_app.bot.send_message(
-            chat_id=payload.chat_id,
+            chat_id=chat_id,
             text=message,
             reply_markup=get_start_keyboard(is_registered=True, lang=lang)
         )
         return {"status": "success", "message": "Notification sent and user state updated."}
     except Exception as e:
+        # It's good practice to log the actual exception for debugging
+        print(f"Error handling login notification for chat_id {chat_id}: {e}")
         return {"status": "error", "message": f"Failed to handle notification: {e}"}
