@@ -1,6 +1,7 @@
 import logging
 import uvicorn
 from fastapi import FastAPI
+from telegram.ext import Application, PicklePersistence
 from telegram.ext import Application, CommandHandler, MessageHandler, filters
 from src import config
 
@@ -30,7 +31,14 @@ logger = logging.getLogger(__name__)
 
 
 async def lifespan(app: FastAPI):
-    telegram_app = Application.builder().token(config.BOT_TOKEN).build()
+
+    persistence = PicklePersistence(filepath="bot_persistence.pkl")
+
+
+    telegram_app = (Application.builder()
+                    .token(config.BOT_TOKEN)
+                    .persistence(persistence)
+                    .build())
 
     # --- Register Handlers ---
     # Conversation Handlers must be added first
