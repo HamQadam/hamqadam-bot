@@ -53,7 +53,7 @@ async def lifespan(app: FastAPI):
     telegram_app.add_handler(about_handler)
 
     # Callback Query Handlers (for inline buttons)
-    telegram_app.add_handler(callback_registration_handler)
+    # telegram_app.add_handler(callback_registration_handler)
     telegram_app.add_handler(callback_login_handler)
 
     # The text message handler must be last to act as a fallback for reply keyboard buttons

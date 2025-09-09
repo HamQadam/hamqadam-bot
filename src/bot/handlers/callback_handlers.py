@@ -83,5 +83,5 @@ async def handle_login_callback(update: Update, context: ContextTypes.DEFAULT_TY
 
 
 # --- Callback Handler Instances ---
-# registration_handler = CallbackQueryHandler(handle_registration_callback, pattern="^register_user$")
+registration_handler = CallbackQueryHandler(handle_registration_callback, pattern="^register_user$")
 login_handler = CallbackQueryHandler(handle_login_callback, pattern="^login_user$")
