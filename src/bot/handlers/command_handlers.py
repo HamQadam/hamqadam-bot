@@ -61,7 +61,7 @@ async def login_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     await update.message.reply_text(loc.get_string("processing_login", lang=lang))
-    api_response = await api_client.start_telegram_login(telegram_id=user.id)
+    api_response = await api_client.start_telegram_connect(telegram_id=user.id)
 
     if not api_response.get("_api_error") and "loginUrl" in api_response:
         response_text = loc.get_string("login_link_message", lang=lang, login_url=api_response["loginUrl"])

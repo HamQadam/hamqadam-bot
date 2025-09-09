@@ -71,7 +71,7 @@ async def handle_login_callback(update: Update, context: ContextTypes.DEFAULT_TY
     # Show a processing message
     await query.edit_message_text(text=loc.get_string("processing_login", lang=lang))
 
-    api_response = await api_client.start_telegram_login(telegram_id=user.id)
+    api_response = await api_client.start_telegram_connect(telegram_id=user.id)
 
     if not api_response.get("_api_error") and "loginUrl" in api_response:
         response_text = loc.get_string("login_link_message", lang=lang, login_url=api_response["loginUrl"])
@@ -83,5 +83,5 @@ async def handle_login_callback(update: Update, context: ContextTypes.DEFAULT_TY
 
 
 # --- Callback Handler Instances ---
-registration_handler = CallbackQueryHandler(handle_registration_callback, pattern="^register_user$")
+# registration_handler = CallbackQueryHandler(handle_registration_callback, pattern="^register_user$")
 login_handler = CallbackQueryHandler(handle_login_callback, pattern="^login_user$")
