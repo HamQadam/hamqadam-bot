@@ -45,13 +45,13 @@
   "profile_button": "👤 پروفایل من",
   "new_post_button": "📝 پست جدید",
   "logout_button": "🔐 خروج",
-  "login_button": "ورود",
+  "login_button": "✅ ورود",
   "about_button": "درباره ما",
 
   "already_registered": "شما از قبل وارد سیستم شده‌اید.",
 
   "default_message": "متوجه پیام شما نشدم. 😕",
-  "registration_prompt": "👇 برای شروع، لطفاً ثبت‌نام کنید:",
+  "registration_prompt": "👇 برای شروع، لطفاً وارد شوید:",
 
   "private_chat_required": "این دستور باید در یک چت خصوصی با بات استفاده شود تا امنیت اطلاعات شما حفظ شود.",
   "web_login_successful": "شما با موفقیت در سایت وارد شدید! به پنل کاربری خوش آمدید. 😊"
