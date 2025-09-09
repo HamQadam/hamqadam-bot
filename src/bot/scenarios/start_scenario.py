@@ -33,7 +33,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if not is_registered:
             keyboard = [
                 [
-                    InlineKeyboardButton(loc.get_string("register_button", user_lang), callback_data="register_user"),
+                    # InlineKeyboardButton(loc.get_string("register_button", user_lang), callback_data="register_user"),
                     InlineKeyboardButton(loc.get_string("login_button", user_lang), callback_data="login_user")
                 ]
             ]
@@ -102,7 +102,7 @@ async def language_selected(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_registered:
         keyboard = [
             [
-                InlineKeyboardButton(loc.get_string("register_button", lang_code), callback_data="register_user"),
+                # InlineKeyboardButton(loc.get_string("register_button", lang_code), callback_data="register_user"),
                 InlineKeyboardButton(loc.get_string("login_button", lang_code), callback_data="login_user")
             ]
         ]

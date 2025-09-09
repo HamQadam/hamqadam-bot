@@ -33,7 +33,7 @@ def get_registration_keyboard(lang: str) -> InlineKeyboardMarkup:
     Returns the inline keyboard for user registration.
     """
     keyboard = [
-        [InlineKeyboardButton(loc.get_string("register_button", lang), callback_data="register_user")]
+        [InlineKeyboardButton(loc.get_string("login_button", lang), callback_data="login_user")]
     ]
     return InlineKeyboardMarkup(keyboard)
 
