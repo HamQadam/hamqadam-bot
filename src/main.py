@@ -14,7 +14,7 @@ from src.bot.handlers.command_handlers import (
     logout_handler
 )
 from src.bot.handlers.callback_handlers import (
-    registration_handler as callback_registration_handler,
+    # registration_handler as callback_registration_handler,
     login_handler as callback_login_handler,
 )
 from src.bot.handlers.message_handlers import text_message_handler
